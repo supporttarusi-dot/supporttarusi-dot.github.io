@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Expenses — Simple, private budget tracker for Android</title>
+<meta name="description" content="My Expenses is a simple, private budget tracker for Android. Set a monthly budget, log daily expenses in seconds, set limits per label and see clear statistics.">
+<link rel="icon" href="icon.png">
+<style>
+:root{
+  --bg:#05070f; --bg2:#0a0f1f; --ink:#f3f6ff; --soft:#aab4cc; --dim:#6f7a94;
+  --blue:#3B82F6; --blue2:#1D4ED8; --lime:#C6F432; --glass:rgba(255,255,255,.06); --stroke:rgba(255,255,255,.12);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue","Noto Sans","Noto Sans Arabic",sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+
+/* ---------- nav */
+nav{position:absolute;inset:0 0 auto 0;z-index:10}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:76px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
+.brand img{width:32px;height:32px;border-radius:9px}
+.links{display:flex;gap:28px;font-size:14px;color:var(--soft)}
+.links a:hover{color:#fff}
+.pill{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 20px;border-radius:99px;font-size:14px;font-weight:600;transition:.2s}
+.pill.white{background:#fff;color:#0b1020}
+.pill.white:hover{background:#dfe7ff}
+.pill.ghost{border:1px solid rgba(255,255,255,.35);color:#fff}
+.pill.ghost:hover{background:rgba(255,255,255,.08)}
+
+/* ---------- hero */
+.hero{position:relative;padding:150px 0 0;text-align:center;overflow:hidden;
+  background:
+    radial-gradient(900px 520px at 50% 92%,rgba(59,130,246,.85),rgba(29,78,216,.35) 45%,transparent 70%),
+    radial-gradient(600px 300px at 15% 20%,rgba(29,78,216,.25),transparent 70%),
+    linear-gradient(#060a17,#0a1430 70%,#0b1a45);}
+.hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.35) 1px,transparent 1px);background-size:120px 120px;opacity:.12;pointer-events:none}
+h1,h2{font-weight:300;letter-spacing:-.02em;margin:0}
+.hero h1{font-size:clamp(40px,7vw,72px);line-height:1.04}
+.hero p.sub{color:var(--soft);font-size:17px;max-width:470px;margin:18px auto 28px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.stage{position:relative;height:560px;margin-top:56px}
+.phone{position:relative;width:290px;margin:0 auto;border-radius:44px;padding:10px;background:linear-gradient(160deg,#2a3350,#0d1226);box-shadow:0 40px 80px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.12)}
+.phone img{border-radius:35px;width:100%}
+.phone::after{content:"";position:absolute;top:18px;left:50%;transform:translateX(-50%);width:82px;height:22px;border-radius:99px;background:#000}
+.stage .phone{position:absolute;left:50%;top:0;transform:translateX(-50%);z-index:2}
+.float{position:absolute;z-index:3;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.08);border:1px solid var(--stroke);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);text-align:left;box-shadow:0 20px 40px rgba(0,0,0,.35)}
+.float small{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+.float b{display:block;font-size:22px;font-weight:600;margin-top:6px}
+.float .up{color:var(--lime);font-size:12px;font-weight:600}
+.f1{left:calc(50% - 390px);top:120px;transform:rotate(-6deg);width:190px}
+.f2{left:calc(50% - 330px);top:300px;transform:rotate(-8deg);width:200px}
+.f3{right:calc(50% - 390px);top:70px;transform:rotate(7deg);width:190px}
+.f4{right:calc(50% - 410px);top:290px;transform:rotate(-3deg);width:250px;display:flex;gap:10px;align-items:center;font-size:12px;color:#dbe4ff;border-radius:99px;padding:10px 16px}
+.bolt{flex:none;width:26px;height:26px;border-radius:50%;background:rgba(198,244,50,.18);display:grid;place-items:center;color:var(--lime)}
+.bars{display:flex;gap:6px;align-items:flex-end;height:56px;margin-top:10px}
+.bars i{flex:1;border-radius:6px;background:rgba(255,255,255,.85)}
+.bars i.on{background:var(--lime)}
+.hero-fade{position:absolute;left:0;right:0;bottom:0;height:140px;background:linear-gradient(transparent,var(--bg));z-index:4}
+
+/* ---------- sections */
+section{padding:110px 0}
+.eyebrow{display:block;text-align:center;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--blue);font-weight:600;margin-bottom:14px}
+.title{text-align:center;font-size:clamp(32px,5vw,50px);line-height:1.1}
+.lead{text-align:center;color:var(--soft);max-width:520px;margin:16px auto 0}
+
+/* facts (tilted glass) */
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:64px}
+.fact{padding:30px 22px;border-radius:24px;text-align:center;background:linear-gradient(150deg,rgba(59,130,246,.14),rgba(255,255,255,.03));border:1px solid var(--stroke);box-shadow:0 30px 60px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08)}
+.fact:nth-child(1){transform:rotate(-5deg)}.fact:nth-child(2){transform:rotate(4deg) translateY(16px)}
+.fact:nth-child(3){transform:rotate(-4deg) translateY(-10px)}.fact:nth-child(4){transform:rotate(5deg) translateY(8px)}
+.fact b{display:block;font-size:46px;font-weight:300;letter-spacing:-.02em}
+.fact:nth-child(2) b,.fact:nth-child(4) b{color:var(--lime)}
+.fact span{color:var(--soft);font-size:14px}
+
+/* bento */
+.bento{display:grid;grid-template-columns:1fr 2fr;gap:18px;margin-top:60px}
+.card{position:relative;border-radius:26px;padding:26px;background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid var(--stroke);overflow:hidden}
+.card h3{margin:14px 0 8px;font-size:17px;font-weight:600}
+.card p{margin:0;color:var(--soft);font-size:14px}
+.ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(59,130,246,.18);color:#8db4ff}
+.tall{grid-row:span 2;display:flex;flex-direction:column}
+.rows{margin-top:auto;padding-top:30px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
+.row .dot{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:15px}
+.row div{flex:1;font-size:13px}.row div small{display:block;color:var(--dim);font-size:11px}
+.row b{font-size:13px}
+.row .lim{height:5px;border-radius:9px;background:rgba(255,255,255,.1);margin-top:6px;overflow:hidden}
+.row .lim i{display:block;height:100%;border-radius:9px}
+.right{display:grid;grid-template-rows:auto auto;gap:18px}
+.split{display:grid;grid-template-columns:1fr 1.1fr;gap:20px;align-items:center}
+.chart{display:flex;gap:10px;align-items:flex-end;height:150px;padding:10px 6px 0}
+.chart i{flex:1;border-radius:14px;background:#fff}
+.chart i.on{background:var(--lime);box-shadow:0 0 30px rgba(198,244,50,.45)}
+.chart i.hatch{background:repeating-linear-gradient(135deg,#fff 0 4px,transparent 4px 9px);border:1px solid rgba(255,255,255,.6)}
+.chip{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:8px 14px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid var(--stroke);font-size:12px;color:#dbe4ff}
+.small3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:18px}
+
+/* showcase */
+.show{position:relative;overflow:visible;max-width:100%;display:flex;justify-content:center;align-items:center;gap:34px;margin-top:70px}
+.show::before{content:"";position:absolute;width:min(520px,100vw);height:min(520px,100vw);border-radius:50%;background:radial-gradient(rgba(59,130,246,.45),transparent 65%);filter:blur(10px);z-index:0}
+.show .phone{width:250px;z-index:1}
+.show .phone.mid{width:280px;transform:translateY(-20px)}
+.show .phone.side{opacity:.92}
+.caption{text-align:center;margin-top:34px;font-weight:600}
+
+/* drive */
+.drive{display:grid;grid-template-columns:1.1fr 1fr;gap:30px;align-items:center;margin-top:56px}
+.drive ul{list-style:none;padding:0;margin:18px 0 0;display:flex;flex-direction:column;gap:12px}
+.drive li{display:flex;gap:12px;color:var(--soft);font-size:15px}
+.drive li::before{content:"✓";flex:none;width:24px;height:24px;border-radius:50%;background:rgba(198,244,50,.15);color:var(--lime);display:grid;place-items:center;font-size:13px;font-weight:700}
+.points{display:flex;flex-direction:column;gap:10px}
+.pt{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.05);border:1.5px solid transparent}
+.pt.sel{background:rgba(59,130,246,.15);border-color:var(--blue)}
+.pt .ic{flex:none}
+.pt div{flex:1;font-size:14px}.pt small{display:block;color:var(--dim);font-size:12px}
+
+/* final cta */
+.final{position:relative;text-align:center;padding:120px 0 220px;overflow:hidden}
+.final::after{content:"";position:absolute;left:50%;bottom:-760px;transform:translateX(-50%);width:1500px;height:900px;border-radius:50%;
+  background:radial-gradient(closest-side,#0b1a45 92%,transparent 100%);box-shadow:0 -30px 90px rgba(59,130,246,.75),0 -6px 20px rgba(147,197,253,.9);border-top:2px solid rgba(191,219,254,.9)}
+.langs{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:760px;margin:46px auto 0;text-align:start}
+.langs .card p{font-size:13.5px}
+
+/* footer */
+footer{background:#0b1a45;padding:40px 0 34px;color:var(--soft);font-size:14px}
+footer .cols{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:24px}
+footer h4{margin:0 0 12px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#dbe4ff}
+footer a{display:block;margin:6px 0}
+footer a:hover{color:#fff}
+.copy{margin-top:34px;padding-top:18px;border-top:1px solid rgba(255,255,255,.1);font-size:12px;color:var(--dim)}
+
+/* responsive */
+@media (max-width:900px){
+  .links{display:none}
+  .f1,.f2,.f3,.f4{display:none}
+  .facts{grid-template-columns:1fr 1fr}
+  .bento,.split,.drive,.small3{grid-template-columns:1fr}
+  .tall{grid-row:auto}
+  .show .phone.side{display:none}
+  footer .cols{grid-template-columns:1fr 1fr}
+  .langs{grid-template-columns:1fr}
+}
+@media (max-width:480px){ nav .pill{display:none} .stage{height:520px} .phone{width:260px} }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#"><img src="icon.png" alt="">My Expenses</a>
+    <div class="links"><a href="#features">Features</a><a href="#app">App</a><a href="#backup">Backup</a><a href="privacy.html">Privacy</a></div>
+    <a class="pill white" href="#get">Coming soon</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="wrap">
+    <h1>Take control<br>of your money</h1>
+    <p class="sub">My Expenses is a simple, private budget tracker for Android. Set a monthly budget, log expenses in seconds, see where your money goes.</p>
+    <div class="cta">
+      <a class="pill white" href="#get">Get it on Google Play</a>
+      <a class="pill ghost" href="#features">See features</a>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="float f1"><small>Left this month</small><b>3,240 MAD</b><span class="up">↗ 46% of budget spent</span></div>
+    <div class="float f2"><small>Food · limit</small><b>1,280 / 1,500</b><span class="up">220 MAD left</span></div>
+    <div class="phone"><img src="img/home.webp" alt="My Expenses home screen with monthly budget and labels"></div>
+    <div class="float f3"><small>Spending per day</small><div class="bars"><i style="height:45%"></i><i style="height:80%"></i><i class="on" style="height:60%"></i><i style="height:95%"></i><i style="height:70%"></i></div></div>
+    <div class="float f4"><span class="bolt">⚡</span>You can spend 216 MAD per day for the next 15 days.</div>
+  </div>
+  <div class="hero-fade"></div>
+</header>
+
+<!-- FACTS -->
+<section>
+  <div class="wrap">
+    <span class="eyebrow">Why My Expenses</span>
+    <h2 class="title">Built for people who<br>take money seriously.</h2>
+    <div class="facts">
+      <div class="fact"><b>0</b><span>accounts or sign-ups needed</span></div>
+      <div class="fact"><b>5s</b><span>to log an expense</span></div>
+      <div class="fact"><b>100%</b><span>of your data stays yours</span></div>
+      <div class="fact"><b>3</b><span>languages: English, Français, العربية</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" style="padding-top:40px">
+  <div class="wrap">
+    <span class="eyebrow">Powerful features</span>
+    <h2 class="title">Everything you need to<br>master your finances</h2>
+    <p class="lead">Simple tools that work together, so you spend less time worrying and more time saving.</p>
+
+    <div class="bento">
+      <div class="card tall">
+        <div class="ic">🏷</div>
+        <h3>Labels with limits</h3>
+        <p>Food, transport, rent, shopping… create your own labels and give each one a monthly limit. My Expenses warns you before you go over.</p>
+        <div class="rows">
+          <div class="row"><span class="dot" style="background:rgba(16,185,129,.2)">🍽</span><div>Food<small>1,280 of 1,500 MAD</small><div class="lim"><i style="width:85%;background:#F59E0B"></i></div></div></div>
+          <div class="row"><span class="dot" style="background:rgba(59,130,246,.2)">🚗</span><div>Transport<small>640 of 600 MAD</small><div class="lim"><i style="width:100%;background:#EF4444"></i></div></div></div>
+          <div class="row"><span class="dot" style="background:rgba(168,85,247,.2)">🧾</span><div>Bills<small>300 of 800 MAD</small><div class="lim"><i style="width:38%;background:#A855F7"></i></div></div></div>
+        </div>
+      </div>
+
+      <div class="right">
+        <div class="card">
+          <div class="split">
+            <div>
+              <div class="ic">🎯</div>
+              <h3>Monthly budget</h3>
+              <p>Set one budget for the month. See what's left at a glance, and how much you can still spend each day.</p>
+              <span class="chip"><span class="bolt" style="width:20px;height:20px;font-size:11px">⚡</span>On track: 216 MAD per day left</span>
+            </div>
+            <div class="chart"><i class="hatch" style="height:55%"></i><i style="height:80%"></i><i style="height:45%"></i><i class="on" style="height:68%"></i><i style="height:90%"></i><i style="height:60%"></i></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="split">
+            <div>
+              <div class="ic">📊</div>
+              <h3>Clear statistics</h3>
+              <p>Spending per day, by label, by weekday and over the last 6 months, plus where your month is heading.</p>
+            </div>
+            <img src="img/stats2.webp" alt="Statistics screen" style="border-radius:18px;max-height:210px;object-fit:cover;object-position:top">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="small3">
+      <div class="card"><div class="ic">🔔</div><h3>Daily reminder</h3><p>A gentle notification each evening, so you never forget to log your expenses.</p></div>
+      <div class="card"><div class="ic">🔁</div><h3>Recurring expenses</h3><p>Rent and subscriptions are added automatically every month.</p></div>
+      <div class="card"><div class="ic">🔎</div><h3>Search &amp; export</h3><p>Find any expense across all months, and export everything to Excel (CSV).</p></div>
+    </div>
+
+    <div class="cta" style="margin-top:44px"><a class="pill white" href="#get">Get it on Google Play</a><a class="pill ghost" href="#backup">Backup &amp; privacy</a></div>
+  </div>
+</section>
+
+<!-- SHOWCASE -->
+<section id="app">
+  <div class="wrap">
+    <span class="eyebrow">App experience</span>
+    <h2 class="title">Beautiful by design.<br>Simple by default.</h2>
+    <div class="show">
+      <div class="phone side"><img src="img/stats1.webp" alt="Statistics"></div>
+      <div class="phone mid"><img src="img/add.webp" alt="Add an expense"></div>
+      <div class="phone side"><img src="img/labels.webp" alt="Labels and limits"></div>
+    </div>
+    <p class="caption">Every expense, beautifully organized.<br><span style="color:var(--soft);font-weight:400">Dark and light themes · English, Français, العربية</span></p>
+  </div>
+</section>
+
+<!-- DRIVE BACKUP (explains Google Drive use) -->
+<section id="backup">
+  <div class="wrap">
+    <span class="eyebrow">Backup &amp; privacy</span>
+    <h2 class="title">Your data stays yours.</h2>
+    <div class="drive">
+      <div>
+        <p style="color:var(--soft);margin:0">Your expenses are stored on your phone. No account is needed, and we never see your data. If you want, you can turn on <b style="color:#fff">Google Drive backup</b>:</p>
+        <ul>
+          <li>My Expenses asks permission to use only its own private app folder in your Google Drive (drive.appdata). It cannot see any of your other files.</li>
+          <li>It saves a backup every day, automatically, and keeps your last 10 backups.</li>
+          <li>Restore any backup on the same phone or a new one, in one tap.</li>
+          <li>Disconnect at any time from the app's Settings.</li>
+        </ul>
+        <p style="margin-top:22px"><a class="pill ghost" href="privacy.html">Read the privacy policy</a></p>
+      </div>
+      <div class="card">
+        <small style="color:var(--dim)">Restore points</small>
+        <div class="points" style="margin-top:12px">
+          <div class="pt"><span class="ic">🕒</span><div>Today, 15:12<small>412 expenses</small></div></div>
+          <div class="pt"><span class="ic">🕒</span><div>Yesterday, 21:30<small>405 expenses</small></div></div>
+          <div class="pt sel"><span class="ic" style="background:var(--blue);color:#fff">🕒</span><div>28 November, 21:30<small>398 expenses</small></div><span style="color:#8db4ff">✓</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<div class="final" id="get">
+  <div class="wrap" style="position:relative;z-index:1">
+    <h2 class="title">Start managing<br>your money today</h2>
+    <p class="lead">My Expenses is free, supported by ads. Coming soon on Google Play.</p>
+    <div class="cta" style="margin-top:26px"><span class="pill white">Coming soon on Google Play</span><a class="pill ghost" href="mailto:support.tarusi@gmail.com">Contact us</a></div>
+    <div class="langs">
+      <div class="card"><h3 style="margin-top:0">Mes Dépenses</h3><p>Un suivi de budget simple et privé pour Android : budget mensuel, limites par catégorie, rappel quotidien et statistiques claires. La sauvegarde Google Drive est facultative et n'utilise que le dossier privé de l'application. <a href="privacy.html#fr" style="color:#8db4ff">Confidentialité</a></p></div>
+      <div class="card" dir="rtl" lang="ar"><h3 style="margin-top:0">مصاريفي</h3><p>تطبيق بسيط وخاص لتتبع الميزانية على أندرويد: ميزانية شهرية، حد لكل فئة، تذكير يومي وإحصائيات واضحة. النسخ الاحتياطي على Google Drive اختياري ويستخدم فقط المجلد الخاص بالتطبيق. <a href="privacy.html#ar" style="color:#8db4ff">سياسة الخصوصية</a></p></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <a class="brand" href="#" style="color:#fff"><img src="icon.png" alt="">My Expenses</a>
+        <p style="margin:12px 0 0;max-width:280px">The simple, private way to track your budget on Android.</p>
+      </div>
+      <div><h4>App</h4><a href="#features">Features</a><a href="#app">Screens</a><a href="#backup">Backup</a></div>
+      <div><h4>Legal</h4><a href="privacy.html">Privacy policy</a><a href="privacy.html#fr">Confidentialité</a><a href="privacy.html#ar">سياسة الخصوصية</a></div>
+      <div><h4>Contact</h4><a href="mailto:support.tarusi@gmail.com">support.tarusi@gmail.com</a></div>
+    </div>
+    <div class="copy">© 2026 My Expenses. All rights reserved.</div>
+  </div>
+</footer>
+
+</body>
+</html>
